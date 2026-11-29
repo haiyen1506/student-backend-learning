@@ -291,7 +291,7 @@
 //     }
 // }
 
-
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using StudentManagementAPI.Models;
@@ -365,9 +365,22 @@ public class StudentsController : ControllerBase
 
     // POST: Thêm sinh viên
     [HttpPost]
-    public IActionResult CreateStudent(
-        [FromBody] CreateStudentDto dto)
+    public async Task<IActionResult> CreateStudent(
+        [FromBody] CreateStudentDto dto,
+        [FromServices] IValidator<CreateStudentDto> validator)
     {
+        // Kiểm tra dữ liệu đầu vào bằng FluentValidation
+        var validationResult = await validator.ValidateAsync(
+            dto,
+            HttpContext.RequestAborted
+        );
+
+        // Trả lỗi nếu dữ liệu không hợp lệ
+        if (!validationResult.IsValid)
+        {
+            return ValidationError(validationResult);
+        }
+
         Student student = new Student
         {
             MaSinhVien = dto.MaSinhVien,
@@ -400,10 +413,23 @@ public class StudentsController : ControllerBase
 
     // PUT: Cập nhật sinh viên
     [HttpPut("{maSinhVien}")]
-    public IActionResult UpdateStudent(
+    public async Task<IActionResult> UpdateStudent(
         string maSinhVien,
-        [FromBody] UpdateStudentDto dto)
+        [FromBody] UpdateStudentDto dto,
+        [FromServices] IValidator<UpdateStudentDto> validator)
     {
+        // Kiểm tra dữ liệu cập nhật bằng FluentValidation
+        var validationResult = await validator.ValidateAsync(
+            dto,
+            HttpContext.RequestAborted
+        );
+
+        // Trả lỗi nếu dữ liệu không hợp lệ
+        if (!validationResult.IsValid)
+        {
+            return ValidationError(validationResult);
+        }
+
         bool thanhCong = _studentService.CapNhatSinhVien(
             maSinhVien,
             dto.HoTen.Trim(),
@@ -451,4 +477,25 @@ public class StudentsController : ControllerBase
         };
     }
 
+    // Chuẩn hóa thông báo lỗi Validation
+    private BadRequestObjectResult ValidationError(
+        FluentValidation.Results.ValidationResult result)
+    {
+        // Gom nhóm các lỗi theo tên thuộc tính
+        var errors = result.Errors
+            .GroupBy(x => x.PropertyName)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Select(x => x.ErrorMessage).ToArray()
+            );
+
+        // Trả về HTTP 400 theo cấu trúc ApiResponse
+        return BadRequest(new ApiResponse<object>
+        {
+            Success = false,
+            Message = "Du lieu khong hop le",
+            Data = null,
+            Errors = errors
+        });
+    }
 }

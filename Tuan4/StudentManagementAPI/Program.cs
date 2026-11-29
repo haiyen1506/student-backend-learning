@@ -26,7 +26,8 @@
 // app.MapControllers();
 
 // app.Run();
-
+using FluentValidation;
+using StudentManagementAPI.Validators;
 using StudentManagementAPI.Middlewares;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagementAPI.Services;
@@ -65,6 +66,8 @@ builder.Services.AddControllers()
     });
 
 builder.Services.AddSingleton<IStudentService, StudentService>();
+// Đăng ký các Validator vào Dependency Injection
+builder.Services.AddValidatorsFromAssemblyContaining<CreateStudentDtoValidator>();
 
 // Tìm hiểu thêm về cách cấu hình Swagger/OpenAPI tại https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
