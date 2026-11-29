@@ -17,3 +17,12 @@ appsettings.Development.json
 *.log
 # NuGet generated files
 **/NuGet/Migrations/
+
+# SQL Server local database/backup artifacts
+*.bak
+*.mdf
+*.ndf
+*.ldf
+
+# Tài liệu học tập tuần 5 chỉ giữ cục bộ, không đưa lên repository
+Tuan5/Docs/
